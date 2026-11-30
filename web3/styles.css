@@ -427,6 +427,22 @@ h1 {
   animation: tile-merge 220ms ease-out;
 }
 
+.cell--move-left {
+  animation: tile-move-left 160ms ease-out;
+}
+
+.cell--move-right {
+  animation: tile-move-right 160ms ease-out;
+}
+
+.cell--move-up {
+  animation: tile-move-up 160ms ease-out;
+}
+
+.cell--move-down {
+  animation: tile-move-down 160ms ease-out;
+}
+
 @keyframes tile-appear {
   from {
     transform: scale(0);
@@ -453,9 +469,37 @@ h1 {
   }
 }
 
+@keyframes tile-move-left {
+  from {
+    transform: translateX(18px);
+  }
+}
+
+@keyframes tile-move-right {
+  from {
+    transform: translateX(-18px);
+  }
+}
+
+@keyframes tile-move-up {
+  from {
+    transform: translateY(18px);
+  }
+}
+
+@keyframes tile-move-down {
+  from {
+    transform: translateY(-18px);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .cell--new,
-  .cell--merged {
+  .cell--merged,
+  .cell--move-left,
+  .cell--move-right,
+  .cell--move-up,
+  .cell--move-down {
     animation: none;
   }
 }

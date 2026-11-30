@@ -23,6 +23,8 @@ let isGameOver = false;
 let isScoreSaved = false;
 let newTileIndexes = [];
 let mergedTileIndexes = [];
+let movedTileIndexes = [];
+let lastMoveDirection = null;
 const board = Array(16).fill(0);
 
 scoreElement.textContent = score;
@@ -148,6 +150,8 @@ function loadGame() {
     isScoreSaved = gameState.isScoreSaved === true;
     newTileIndexes = [];
     mergedTileIndexes = [];
+    movedTileIndexes = [];
+    lastMoveDirection = null;
 
     if (
       gameState.previousState !== null &&
@@ -185,6 +189,8 @@ function startNewGame() {
     (index) => index !== null,
   );
   mergedTileIndexes = [];
+  movedTileIndexes = [];
+  lastMoveDirection = null;
   renderBoard();
   updateGameStatus();
   saveGame();
@@ -248,7 +254,12 @@ function mergeRowRight(row) {
   };
 }
 
-function finishMove(previousBoard, earnedScore, nextMergedTileIndexes) {
+function finishMove(
+  previousBoard,
+  earnedScore,
+  nextMergedTileIndexes,
+  direction,
+) {
   const boardChanged = board.some(
     (value, index) => value !== previousBoard[index],
   );
@@ -265,6 +276,15 @@ function finishMove(previousBoard, earnedScore, nextMergedTileIndexes) {
 
   score += earnedScore;
   scoreElement.textContent = score;
+
+  movedTileIndexes = board.reduce((indexes, value, index) => {
+    if (value !== 0 && value !== previousBoard[index]) {
+      indexes.push(index);
+    }
+
+    return indexes;
+  }, []);
+  lastMoveDirection = direction;
 
   const newTileIndex = addRandomTile();
 
@@ -292,7 +312,7 @@ function moveLeft() {
     });
   }
 
-  finishMove(previousBoard, earnedScore, nextMergedTileIndexes);
+  finishMove(previousBoard, earnedScore, nextMergedTileIndexes, 'left');
 }
 
 function moveRight() {
@@ -312,7 +332,7 @@ function moveRight() {
     });
   }
 
-  finishMove(previousBoard, earnedScore, nextMergedTileIndexes);
+  finishMove(previousBoard, earnedScore, nextMergedTileIndexes, 'right');
 }
 
 function moveUp() {
@@ -339,7 +359,7 @@ function moveUp() {
     });
   }
 
-  finishMove(previousBoard, earnedScore, nextMergedTileIndexes);
+  finishMove(previousBoard, earnedScore, nextMergedTileIndexes, 'up');
 }
 
 function moveDown() {
@@ -366,7 +386,7 @@ function moveDown() {
     });
   }
 
-  finishMove(previousBoard, earnedScore, nextMergedTileIndexes);
+  finishMove(previousBoard, earnedScore, nextMergedTileIndexes, 'down');
 }
 
 function undoLastMove() {
@@ -379,6 +399,8 @@ function undoLastMove() {
   previousState = null;
   newTileIndexes = [];
   mergedTileIndexes = [];
+  movedTileIndexes = [];
+  lastMoveDirection = null;
 
   scoreElement.textContent = score;
   undoButton.disabled = true;
@@ -484,7 +506,14 @@ function renderBoard() {
     cell.dataset.value = value;
     cell.classList.toggle('cell--small-number', value >= 1024);
     cell.classList.toggle('cell--tiny-number', value >= 16384);
-    cell.classList.remove('cell--new', 'cell--merged');
+    cell.classList.remove(
+      'cell--new',
+      'cell--merged',
+      'cell--move-left',
+      'cell--move-right',
+      'cell--move-up',
+      'cell--move-down',
+    );
 
     if (newTileIndexes.includes(index)) {
       void cell.offsetWidth;
@@ -494,6 +523,16 @@ function renderBoard() {
     if (mergedTileIndexes.includes(index)) {
       void cell.offsetWidth;
       cell.classList.add('cell--merged');
+    }
+
+    if (
+      movedTileIndexes.includes(index) &&
+      !newTileIndexes.includes(index) &&
+      !mergedTileIndexes.includes(index) &&
+      lastMoveDirection !== null
+    ) {
+      void cell.offsetWidth;
+      cell.classList.add(`cell--move-${lastMoveDirection}`);
     }
   });
 }
