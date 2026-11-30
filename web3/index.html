@@ -18,7 +18,119 @@
         </div>
       </header>
 
-      <div class="board" id="board" aria-label="Игровое поле"></div>
+      <div class="game__actions">
+        <button class="undo-button" id="undo-button" type="button" disabled>
+          Отменить ход
+        </button>
+
+        <details class="game-menu" id="game-menu">
+          <summary>Меню</summary>
+          <div class="game-menu__content">
+            <button
+              class="leaderboard-button"
+              id="leaderboard-button"
+              type="button"
+            >
+              Рекорды
+            </button>
+            <button class="restart-button" id="restart-button" type="button">
+              Начать заново
+            </button>
+          </div>
+        </details>
+      </div>
+
+      <div class="board-wrapper">
+        <div class="board" id="board" aria-label="Игровое поле"></div>
+
+        <div class="game-over" id="game-over" role="alert" hidden>
+          <strong>Игра окончена</strong>
+          <span>Возможных ходов больше нет</span>
+
+          <form class="score-form" id="score-form">
+            <label for="player-name">Введите имя</label>
+            <input
+              id="player-name"
+              name="player-name"
+              type="text"
+              maxlength="30"
+              autocomplete="nickname"
+              required
+            />
+            <button type="submit">Сохранить результат</button>
+          </form>
+
+          <span id="record-saved" hidden>Ваш рекорд сохранён</span>
+
+          <button
+            class="game-over-restart-button"
+            id="game-over-restart-button"
+            type="button"
+          >
+            Начать заново
+          </button>
+        </div>
+      </div>
+
+      <div class="mobile-controls" id="mobile-controls">
+        <button
+          class="direction-button direction-button--up"
+          type="button"
+          data-direction="up"
+          aria-label="Двигать вверх"
+        >
+          ↑
+        </button>
+        <button
+          class="direction-button direction-button--left"
+          type="button"
+          data-direction="left"
+          aria-label="Двигать влево"
+        >
+          ←
+        </button>
+        <button
+          class="direction-button direction-button--down"
+          type="button"
+          data-direction="down"
+          aria-label="Двигать вниз"
+        >
+          ↓
+        </button>
+        <button
+          class="direction-button direction-button--right"
+          type="button"
+          data-direction="right"
+          aria-label="Двигать вправо"
+        >
+          →
+        </button>
+      </div>
     </main>
+
+    <dialog class="leaderboard-dialog" id="leaderboard-dialog">
+      <header class="leaderboard-dialog__header">
+        <h2>Таблица лидеров</h2>
+        <button
+          class="close-dialog-button"
+          id="close-dialog-button"
+          type="button"
+          aria-label="Закрыть таблицу лидеров"
+        >
+          ×
+        </button>
+      </header>
+
+      <table class="leaderboard-table">
+        <thead>
+          <tr>
+            <th>Имя</th>
+            <th>Очки</th>
+            <th>Дата</th>
+          </tr>
+        </thead>
+        <tbody id="leaderboard-body"></tbody>
+      </table>
+    </dialog>
   </body>
 </html>
