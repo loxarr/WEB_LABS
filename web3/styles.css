@@ -1,0 +1,78 @@
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  font-family: Arial, sans-serif;
+  color: #776e65;
+  background-color: #faf8ef;
+}
+
+.game {
+  width: min(90vw, 500px);
+}
+
+.game__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+h1 {
+  margin: 0;
+  font-size: 64px;
+}
+
+.score {
+  text-align: center;
+  color: #3c3a32;
+}
+
+.score__label,
+.score__value {
+  display: block;
+}
+
+.score__label {
+  font-size: 28px;
+  text-transform: uppercase;
+  color: #3c3a32;
+  font-weight: 700;
+}
+
+.score__value {
+  font-size: 24px;
+  font-weight: 700;
+}
+
+.board {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+  margin-top: 24px;
+  padding: 12px;
+  border-radius: 8px;
+  background-color: #bbada0;
+}
+
+.cell {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  border-radius: 6px;
+  font-size: clamp(28px, 8vw, 48px);
+  font-weight: 700;
+  background-color: #cdc1b4;
+}
+
+.cell[data-value='2'] {
+  background-color: #eee4da;
+}
+
+.cell[data-value='4'] {
+  background-color: #ede0c8;
+}
