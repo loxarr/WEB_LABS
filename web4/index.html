@@ -46,10 +46,11 @@
 
         <section class="app-state" id="app-state" aria-live="polite">
           <span class="spinner" id="state-icon" aria-hidden="true"></span>
-          <div>
+          <div class="app-state__content">
             <h2 id="state-title">Определяем местоположение</h2>
             <p id="state-message">Разрешите браузеру доступ к геопозиции.</p>
           </div>
+          <button class="button" id="state-retry" type="button" hidden>Повторить</button>
         </section>
 
         <section class="weather-panel" id="weather-panel" aria-labelledby="current-weather-title" hidden>

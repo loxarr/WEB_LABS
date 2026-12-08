@@ -1,5 +1,6 @@
 const WEATHER_API_URL = "https://api.open-meteo.com/v1/forecast";
 const GEOCODING_API_URL = "https://geocoding-api.open-meteo.com/v1/search";
+const STORAGE_KEY = "weather-app-state-v1";
 
 const weatherDescriptions = {
   0: ["Ясно", "☀️"],
@@ -41,6 +42,7 @@ const elements = {
   appState: document.querySelector("#app-state"),
   stateTitle: document.querySelector("#state-title"),
   stateMessage: document.querySelector("#state-message"),
+  stateRetry: document.querySelector("#state-retry"),
   currentDate: document.querySelector("#current-date"),
   currentTitle: document.querySelector("#current-weather-title"),
   currentIcon: document.querySelector("#current-icon"),
@@ -89,6 +91,7 @@ function setAppState(type, title, message) {
   elements.appState.classList.toggle("app-state--error", type === "error");
   elements.stateTitle.textContent = title;
   elements.stateMessage.textContent = message;
+  elements.stateRetry.hidden = type !== "error" || !getActiveLocation();
   elements.refreshButton.disabled = type === "loading";
 }
 
@@ -102,6 +105,62 @@ function makeLocationId(location) {
   return `${location.latitude.toFixed(4)}:${location.longitude.toFixed(4)}`;
 }
 
+function saveState() {
+  try {
+    localStorage.setItem(
+      STORAGE_KEY,
+      JSON.stringify({
+        locations,
+        activeLocationId,
+      }),
+    );
+  } catch (error) {
+    console.warn("Не удалось сохранить состояние приложения", error);
+  }
+}
+
+function restoreState() {
+  try {
+    const savedState = JSON.parse(localStorage.getItem(STORAGE_KEY));
+    if (!savedState || !Array.isArray(savedState.locations)) return false;
+
+    const restoredLocations = savedState.locations
+      .filter(
+        (location) =>
+          location &&
+          typeof location.label === "string" &&
+          location.label.trim() &&
+          Number.isFinite(location.latitude) &&
+          Number.isFinite(location.longitude) &&
+          location.latitude >= -90 &&
+          location.latitude <= 90 &&
+          location.longitude >= -180 &&
+          location.longitude <= 180,
+      )
+      .map((location) => ({
+        id: makeLocationId(location),
+        label: location.label,
+        latitude: location.latitude,
+        longitude: location.longitude,
+        type: location.type === "geolocation" ? "geolocation" : "city",
+      }));
+
+    if (restoredLocations.length === 0) return false;
+
+    locations = restoredLocations.filter(
+      (location, index, list) => list.findIndex((item) => item.id === location.id) === index,
+    );
+    activeLocationId = locations.some((location) => location.id === savedState.activeLocationId)
+      ? savedState.activeLocationId
+      : locations[0].id;
+    renderLocations();
+    return true;
+  } catch (error) {
+    console.warn("Не удалось восстановить состояние приложения", error);
+    return false;
+  }
+}
+
 function addLocation(location) {
   const id = makeLocationId(location);
   const existingLocation = locations.find((item) => item.id === id);
@@ -109,6 +168,7 @@ function addLocation(location) {
   if (existingLocation) {
     activeLocationId = existingLocation.id;
     renderLocations();
+    saveState();
     return existingLocation;
   }
 
@@ -116,6 +176,7 @@ function addLocation(location) {
   locations.push(newLocation);
   activeLocationId = id;
   renderLocations();
+  saveState();
   return newLocation;
 }
 
@@ -338,12 +399,14 @@ function requestUserLocation() {
 elements.addCityButton.addEventListener("click", () => openCityModal(false));
 elements.closeModalButton.addEventListener("click", closeCityModal);
 elements.refreshButton.addEventListener("click", () => loadWeather());
+elements.stateRetry.addEventListener("click", () => loadWeather());
 
 elements.locations.addEventListener("click", (event) => {
   const button = event.target.closest("[data-location-id]");
   if (!button || button.dataset.locationId === activeLocationId) return;
   activeLocationId = button.dataset.locationId;
   renderLocations();
+  saveState();
   loadWeather();
 });
 
@@ -400,4 +463,8 @@ elements.cityForm.addEventListener("submit", (event) => {
   loadWeather(location);
 });
 
-requestUserLocation();
+if (restoreState()) {
+  loadWeather();
+} else {
+  requestUserLocation();
+}
