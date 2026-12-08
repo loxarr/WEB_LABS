@@ -13,8 +13,15 @@ body {
   background: #f5f5f5;
 }
 
+body.modal-open { overflow: hidden; }
+
 button, input { font: inherit; }
 button { color: inherit; }
+
+button:disabled {
+  cursor: wait;
+  opacity: 0.6;
+}
 
 button:focus-visible,
 input:focus-visible,
@@ -105,8 +112,7 @@ h1 {
 .forecast-card__description,
 .feels-like,
 .section-heading > p,
-.state-card p,
-.app-footer { color: #666; }
+.state-card p { color: #666; }
 
 .hero__text, .updated-time { margin-bottom: 0; }
 
@@ -122,6 +128,7 @@ h1 {
 .locations {
   display: flex;
   gap: 8px;
+  min-height: 56px;
   padding-bottom: 16px;
   overflow-x: auto;
 }
@@ -151,6 +158,42 @@ h1 {
   padding: 32px 0;
   border-top: 1px solid #ddd;
   border-bottom: 1px solid #ddd;
+}
+
+.weather-panel[hidden] { display: none; }
+
+.app-state {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  min-height: 160px;
+  padding: 32px 0;
+  border-top: 1px solid #ddd;
+  border-bottom: 1px solid #ddd;
+}
+
+.app-state[hidden] { display: none; }
+
+.app-state h2 {
+  margin-bottom: 6px;
+  font-size: 1.2rem;
+}
+
+.app-state p {
+  margin-bottom: 0;
+  color: #666;
+}
+
+.app-state--error .spinner {
+  border: 0;
+  animation: none;
+}
+
+.app-state--error .spinner::before {
+  color: #b42332;
+  content: "!";
+  font-size: 1.25rem;
+  font-weight: 700;
 }
 
 .weather-now__topline {
@@ -334,17 +377,6 @@ h1 {
   background: #fdebed;
 }
 
-.app-footer {
-  display: flex;
-  justify-content: space-between;
-  margin-top: 48px;
-  padding: 24px 0;
-  border-top: 1px solid #ddd;
-  font-size: 0.8rem;
-}
-
-.app-footer p { margin-bottom: 0; }
-
 .modal-backdrop {
   position: fixed;
   inset: 0;
@@ -424,6 +456,8 @@ h1 {
   border: 1px solid #ccc;
   border-radius: 4px;
 }
+
+.suggestions[hidden] { display: none; }
 
 .suggestions button {
   width: 100%;
@@ -524,8 +558,6 @@ h1 {
     border-left: 0;
   }
 
-  .app-footer { display: block; }
-  .app-footer p + p { margin-top: 6px; }
   .modal { padding: 24px 18px 18px; }
 }
 

@@ -42,116 +42,84 @@
           </div>
         </section>
 
-        <nav class="locations" aria-label="Выбор местоположения">
-          <button class="location-chip location-chip--active" type="button" aria-pressed="true">
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z" />
-              <circle cx="12" cy="10" r="2.5" />
-            </svg>
-            Текущее местоположение
-          </button>
-          <button class="location-chip" type="button" aria-pressed="false">Москва</button>
-          <button class="location-chip" type="button" aria-pressed="false">Казань</button>
-        </nav>
+        <nav class="locations" id="locations" aria-label="Выбор местоположения"></nav>
 
-        <section class="weather-panel" aria-labelledby="current-weather-title">
+        <section class="app-state" id="app-state" aria-live="polite">
+          <span class="spinner" id="state-icon" aria-hidden="true"></span>
+          <div>
+            <h2 id="state-title">Определяем местоположение</h2>
+            <p id="state-message">Разрешите браузеру доступ к геопозиции.</p>
+          </div>
+        </section>
+
+        <section class="weather-panel" id="weather-panel" aria-labelledby="current-weather-title" hidden>
           <div class="weather-now">
             <div class="weather-now__topline">
               <div>
-                <p class="weather-now__date">Сегодня, 7 декабря</p>
+                <p class="weather-now__date" id="current-date">Сегодня</p>
                 <h2 id="current-weather-title">Текущее местоположение</h2>
               </div>
               <span class="weather-badge">Сейчас</span>
             </div>
 
             <div class="weather-now__main">
-              <div class="weather-icon weather-icon--large" aria-hidden="true">⛅</div>
+              <div class="weather-icon weather-icon--large" id="current-icon" aria-hidden="true">⛅</div>
               <div>
-                <p class="temperature">−4°</p>
-                <p class="weather-description">Облачно с прояснениями</p>
-                <p class="feels-like">Ощущается как −8°</p>
+                <p class="temperature" id="current-temperature">—</p>
+                <p class="weather-description" id="current-description">—</p>
+                <p class="feels-like" id="current-feels-like">Ощущается как —</p>
               </div>
             </div>
 
             <dl class="weather-details">
               <div>
                 <dt>Ветер</dt>
-                <dd>3,2 м/с</dd>
+                <dd id="current-wind">—</dd>
               </div>
               <div>
                 <dt>Влажность</dt>
-                <dd>74%</dd>
+                <dd id="current-humidity">—</dd>
               </div>
               <div>
                 <dt>Давление</dt>
-                <dd>755 мм</dd>
+                <dd id="current-pressure">—</dd>
               </div>
             </dl>
           </div>
 
           <div class="forecast" aria-label="Прогноз на следующие дни">
-            <article class="forecast-card">
+            <article class="forecast-card" data-forecast-day="1">
               <div>
                 <p class="forecast-card__day">Завтра</p>
-                <p class="forecast-card__date">8 декабря</p>
+                <p class="forecast-card__date">—</p>
               </div>
               <div class="weather-icon" aria-hidden="true">🌨️</div>
               <div>
-                <p class="forecast-card__temperature"><strong>−2°</strong><span>−7°</span></p>
-                <p class="forecast-card__description">Небольшой снег</p>
+                <p class="forecast-card__temperature"><strong>—</strong><span>—</span></p>
+                <p class="forecast-card__description">—</p>
               </div>
             </article>
 
-            <article class="forecast-card">
+            <article class="forecast-card" data-forecast-day="2">
               <div>
-                <p class="forecast-card__day">Среда</p>
-                <p class="forecast-card__date">9 декабря</p>
+                <p class="forecast-card__day">—</p>
+                <p class="forecast-card__date">—</p>
               </div>
               <div class="weather-icon" aria-hidden="true">⛅</div>
               <div>
-                <p class="forecast-card__temperature"><strong>−5°</strong><span>−10°</span></p>
-                <p class="forecast-card__description">Переменная облачность</p>
-              </div>
-            </article>
-          </div>
-        </section>
-
-        <section class="states-preview" aria-labelledby="states-title">
-          <div class="section-heading">
-            <div>
-              <h2 id="states-title">Состояния приложения</h2>
-            </div>
-            <p>Эти блоки позже будут показываться вместо прогноза.</p>
-          </div>
-
-          <div class="state-cards">
-            <article class="state-card" aria-label="Состояние загрузки">
-              <span class="spinner" aria-hidden="true"></span>
-              <div>
-                <h3>Получаем прогноз</h3>
-                <p>Это займёт всего пару секунд.</p>
-              </div>
-            </article>
-            <article class="state-card state-card--error" aria-label="Состояние ошибки">
-              <span class="state-card__icon" aria-hidden="true">!</span>
-              <div>
-                <h3>Не удалось загрузить</h3>
-                <p>Проверьте соединение и попробуйте снова.</p>
+                <p class="forecast-card__temperature"><strong>—</strong><span>—</span></p>
+                <p class="forecast-card__description">—</p>
               </div>
             </article>
           </div>
         </section>
       </main>
 
-      <footer class="app-footer">
-        <p>Погодные данные обновляются по вашему запросу.</p>
-        <p>Учебный проект · 2026</p>
-      </footer>
     </div>
 
     <div class="modal-backdrop" data-modal="city" hidden>
       <section class="modal" role="dialog" aria-modal="true" aria-labelledby="city-modal-title">
-        <button class="icon-button modal__close" type="button" aria-label="Закрыть окно">
+        <button class="icon-button modal__close" type="button" data-action="close-modal" aria-label="Закрыть окно">
           <svg viewBox="0 0 24 24" aria-hidden="true">
             <path d="m6 6 12 12M18 6 6 18" />
           </svg>
@@ -172,18 +140,17 @@
               type="text"
               placeholder="Например, Санкт-Петербург"
               autocomplete="off"
+              aria-autocomplete="list"
+              aria-controls="city-suggestions"
               aria-describedby="city-error"
             />
           </div>
-          <ul class="suggestions" role="listbox" aria-label="Подходящие города">
-            <li><button type="button" role="option">Санкт-Петербург, Россия</button></li>
-            <li><button type="button" role="option">Саранск, Россия</button></li>
-            <li><button type="button" role="option">Самара, Россия</button></li>
-          </ul>
+          <ul class="suggestions" id="city-suggestions" role="listbox" aria-label="Подходящие города" hidden></ul>
           <p class="field-error" id="city-error" hidden>Выберите существующий город из списка.</p>
           <button class="button button--primary button--wide" type="submit">Добавить</button>
         </form>
       </section>
     </div>
+    <script src="app.js" defer></script>
   </body>
 </html>
