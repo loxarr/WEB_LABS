@@ -8,6 +8,7 @@
       content="Адаптивное приложение с прогнозом погоды на три дня"
     />
     <title>Прогноз погоды</title>
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="styles.css" />
   </head>
   <body>
@@ -113,20 +114,31 @@
               </div>
             </article>
           </div>
+
+          <p class="weather-source">
+            Погодные данные:
+            <a href="https://open-meteo.com/" target="_blank" rel="noreferrer">Open-Meteo</a>
+          </p>
         </section>
       </main>
 
     </div>
 
     <div class="modal-backdrop" data-modal="city" hidden>
-      <section class="modal" role="dialog" aria-modal="true" aria-labelledby="city-modal-title">
+      <section
+        class="modal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="city-modal-title"
+        aria-describedby="city-modal-description"
+      >
         <button class="icon-button modal__close" type="button" data-action="close-modal" aria-label="Закрыть окно">
           <svg viewBox="0 0 24 24" aria-hidden="true">
             <path d="m6 6 12 12M18 6 6 18" />
           </svg>
         </button>
         <h2 id="city-modal-title">Добавить город</h2>
-        <p class="modal__description">Начните вводить название и выберите город из списка.</p>
+        <p class="modal__description" id="city-modal-description">Начните вводить название и выберите город из списка.</p>
 
         <form class="city-form" novalidate>
           <label for="city-input">Город</label>
@@ -143,11 +155,12 @@
               autocomplete="off"
               aria-autocomplete="list"
               aria-controls="city-suggestions"
+              aria-expanded="false"
               aria-describedby="city-error"
             />
           </div>
           <ul class="suggestions" id="city-suggestions" role="listbox" aria-label="Подходящие города" hidden></ul>
-          <p class="field-error" id="city-error" hidden>Выберите существующий город из списка.</p>
+          <p class="field-error" id="city-error" role="alert" hidden>Выберите существующий город из списка.</p>
           <button class="button button--primary button--wide" type="submit">Добавить</button>
         </form>
       </section>

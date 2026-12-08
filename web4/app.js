@@ -53,6 +53,7 @@ const elements = {
   currentHumidity: document.querySelector("#current-humidity"),
   currentPressure: document.querySelector("#current-pressure"),
   modalBackdrop: document.querySelector('[data-modal="city"]'),
+  modal: document.querySelector(".modal"),
   modalTitle: document.querySelector("#city-modal-title"),
   modalDescription: document.querySelector(".modal__description"),
   closeModalButton: document.querySelector('[data-action="close-modal"]'),
@@ -70,6 +71,7 @@ let suggestionTimer = null;
 let weatherController = null;
 let geocodingController = null;
 let modalIsRequired = false;
+let modalReturnFocus = null;
 
 function getWeatherInfo(code) {
   return weatherDescriptions[code] || ["Нет описания", "🌡️"];
@@ -92,7 +94,7 @@ function setAppState(type, title, message) {
   elements.stateTitle.textContent = title;
   elements.stateMessage.textContent = message;
   elements.stateRetry.hidden = type !== "error" || !getActiveLocation();
-  elements.refreshButton.disabled = type === "loading";
+  elements.refreshButton.disabled = type === "loading" || !getActiveLocation();
 }
 
 function showWeather() {
@@ -180,10 +182,35 @@ function addLocation(location) {
   return newLocation;
 }
 
+function removeLocation(locationId) {
+  if (locations.length <= 1) return;
+
+  const removedIndex = locations.findIndex((location) => location.id === locationId);
+  const removedLocation = locations[removedIndex];
+  if (!removedLocation || removedLocation.type !== "city") return;
+
+  const wasActive = removedLocation.id === activeLocationId;
+  locations = locations.filter((location) => location.id !== locationId);
+
+  if (wasActive) {
+    activeLocationId = locations[Math.min(removedIndex, locations.length - 1)].id;
+  }
+
+  renderLocations();
+  saveState();
+
+  if (wasActive) loadWeather();
+}
+
 function renderLocations() {
   elements.locations.replaceChildren();
 
   locations.forEach((location) => {
+    const item = document.createElement("span");
+    const canRemove = location.type === "city" && locations.length > 1;
+    item.className = "location-item";
+    item.classList.toggle("location-item--removable", canRemove);
+
     const button = document.createElement("button");
     button.className = "location-chip";
     button.classList.toggle("location-chip--active", location.id === activeLocationId);
@@ -191,7 +218,19 @@ function renderLocations() {
     button.dataset.locationId = location.id;
     button.setAttribute("aria-pressed", String(location.id === activeLocationId));
     button.textContent = location.label;
-    elements.locations.append(button);
+    item.append(button);
+
+    if (canRemove) {
+      const removeButton = document.createElement("button");
+      removeButton.className = "location-remove";
+      removeButton.type = "button";
+      removeButton.dataset.removeLocationId = location.id;
+      removeButton.setAttribute("aria-label", `Удалить город ${location.label}`);
+      removeButton.textContent = "×";
+      item.append(removeButton);
+    }
+
+    elements.locations.append(item);
   });
 }
 
@@ -303,11 +342,14 @@ function renderWeather(location, data) {
 }
 
 function openCityModal(required = false) {
+  if (elements.modalBackdrop.hidden) modalReturnFocus = document.activeElement;
   modalIsRequired = required;
   selectedCity = null;
   suggestionResults = [];
   elements.cityForm.reset();
   elements.cityError.hidden = true;
+  elements.cityInput.setAttribute("aria-invalid", "false");
+  elements.cityInput.setAttribute("aria-expanded", "false");
   elements.citySuggestions.hidden = true;
   elements.citySuggestions.replaceChildren();
   elements.closeModalButton.hidden = required;
@@ -322,8 +364,18 @@ function openCityModal(required = false) {
 
 function closeCityModal() {
   if (modalIsRequired && locations.length === 0) return;
+  window.clearTimeout(suggestionTimer);
+  geocodingController?.abort();
   elements.modalBackdrop.hidden = true;
+  elements.cityInput.setAttribute("aria-expanded", "false");
   document.body.classList.remove("modal-open");
+
+  const returnFocus =
+    modalReturnFocus instanceof HTMLElement && !elements.modal.contains(modalReturnFocus)
+      ? modalReturnFocus
+      : elements.addCityButton;
+  modalReturnFocus = null;
+  returnFocus.focus();
 }
 
 function renderCitySuggestions(results) {
@@ -335,7 +387,7 @@ function renderCitySuggestions(results) {
     const button = document.createElement("button");
     const details = [city.admin1, city.country].filter(Boolean).join(", ");
     button.type = "button";
-    button.role = "option";
+    button.setAttribute("role", "option");
     button.dataset.cityIndex = String(index);
     button.textContent = details ? `${city.name}, ${details}` : city.name;
     item.append(button);
@@ -343,6 +395,7 @@ function renderCitySuggestions(results) {
   });
 
   elements.citySuggestions.hidden = results.length === 0;
+  elements.cityInput.setAttribute("aria-expanded", String(results.length > 0));
 }
 
 async function searchCities(query) {
@@ -367,11 +420,14 @@ async function searchCities(query) {
     if (error.name === "AbortError") return;
     elements.cityError.textContent = "Не удалось получить список городов. Попробуйте ещё раз.";
     elements.cityError.hidden = false;
+    elements.cityInput.setAttribute("aria-invalid", "true");
     renderCitySuggestions([]);
   }
 }
 
 function requestUserLocation() {
+  setAppState("loading", "Определяем местоположение", "Разрешите браузеру доступ к геопозиции.");
+
   if (!navigator.geolocation) {
     setAppState("error", "Геолокация недоступна", "Выберите город вручную.");
     openCityModal(true);
@@ -402,6 +458,12 @@ elements.refreshButton.addEventListener("click", () => loadWeather());
 elements.stateRetry.addEventListener("click", () => loadWeather());
 
 elements.locations.addEventListener("click", (event) => {
+  const removeButton = event.target.closest("[data-remove-location-id]");
+  if (removeButton) {
+    removeLocation(removeButton.dataset.removeLocationId);
+    return;
+  }
+
   const button = event.target.closest("[data-location-id]");
   if (!button || button.dataset.locationId === activeLocationId) return;
   activeLocationId = button.dataset.locationId;
@@ -415,12 +477,36 @@ elements.modalBackdrop.addEventListener("click", (event) => {
 });
 
 document.addEventListener("keydown", (event) => {
-  if (event.key === "Escape" && !elements.modalBackdrop.hidden) closeCityModal();
+  if (elements.modalBackdrop.hidden) return;
+
+  if (event.key === "Escape") {
+    closeCityModal();
+    return;
+  }
+
+  if (event.key !== "Tab") return;
+
+  const focusableElements = Array.from(
+    elements.modal.querySelectorAll('button:not([disabled]), input:not([disabled])'),
+  ).filter((element) => !element.hidden && element.getClientRects().length > 0);
+
+  if (focusableElements.length === 0) return;
+  const firstElement = focusableElements[0];
+  const lastElement = focusableElements[focusableElements.length - 1];
+
+  if (event.shiftKey && document.activeElement === firstElement) {
+    event.preventDefault();
+    lastElement.focus();
+  } else if (!event.shiftKey && document.activeElement === lastElement) {
+    event.preventDefault();
+    firstElement.focus();
+  }
 });
 
 elements.cityInput.addEventListener("input", () => {
   selectedCity = null;
   elements.cityError.hidden = true;
+  elements.cityInput.setAttribute("aria-invalid", "false");
   window.clearTimeout(suggestionTimer);
   const query = elements.cityInput.value.trim();
 
@@ -440,7 +526,9 @@ elements.citySuggestions.addEventListener("click", (event) => {
   const details = [selectedCity.admin1, selectedCity.country].filter(Boolean).join(", ");
   elements.cityInput.value = details ? `${selectedCity.name}, ${details}` : selectedCity.name;
   elements.cityError.hidden = true;
+  elements.cityInput.setAttribute("aria-invalid", "false");
   elements.citySuggestions.hidden = true;
+  elements.cityInput.setAttribute("aria-expanded", "false");
 });
 
 elements.cityForm.addEventListener("submit", (event) => {
@@ -449,6 +537,7 @@ elements.cityForm.addEventListener("submit", (event) => {
   if (!selectedCity) {
     elements.cityError.textContent = "Выберите существующий город из списка.";
     elements.cityError.hidden = false;
+    elements.cityInput.setAttribute("aria-invalid", "true");
     return;
   }
 
